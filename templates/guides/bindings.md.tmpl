@@ -109,6 +109,14 @@ resource "estuary_materialization_postgres" "shop" {
 - Reading fails when the capture doesn't exist.
 - Terraform reads every declared data source, so declare one only where something uses it.
 
+## Who Owns Collections
+
+The provider has no resource for collections. Captures create the collections their bindings target, with the schema and key discovery gives them, and discovery then keeps those schemas current with `auto_discover`. Terraform manages which collection each binding uses, not the collection itself:
+
+- **Changes to a collection aren't managed.** A key, a write or read schema, projections or a derivation set in the dashboard or with `flowctl` never show in plans, and applies keep them.
+- **Destroying a capture keeps its collections,** and so does removing a binding. Delete them in the dashboard or with `flowctl`.
+- **Collections no capture binds stay as they are.** A materialization can read one: set its full name as the binding's `source`. It must exist before the apply.
+
 ## Field Selection
 
 A materialization binding's `fields` chooses which collection fields it materializes. Omit it to keep the binding's live selection. A new binding without `fields` gets Estuary's default, `recommended = "unlimited"`.
