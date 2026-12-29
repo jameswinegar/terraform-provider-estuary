@@ -105,6 +105,30 @@ This creates the materialization `acmeCo/analytics/materialize-postgres` (`tenan
 - **Changes made outside Pulumi:** `pulumi preview` and `pulumi up` compare with the stored state, so they miss changes such as dashboard edits. Add `--refresh` to read Estuary first, as `terraform plan` does.
 - **Messages:** warnings and errors name Terraform and its commands. Read `terraform plan` as `pulumi preview --refresh`, and `terraform apply` as `pulumi up --refresh`.
 
+## Looking Up a Binding
+
+The `bindings` output isn't in the order you declare, and an update can change its order. To use the collection of a binding, find it by its resource rather than by its position:
+
+```typescript
+const users = shop.bindings.apply(bindings => bindings.find(binding => binding.resource.stream === "users")!.target);
+```
+
+```python
+users = shop.bindings.apply(
+    lambda bindings: next(binding.target for binding in bindings if binding.resource.stream == "users")
+)
+```
+
+Here, `shop` is a `SourcePostgres` capture. Other connectors have their own `resource` attributes.
+
+## Using Several Providers
+
+A data source function, such as `getSourcePostgres`, runs on the default provider, which reads the stack configuration. When you create a provider in your program, such as for another tenant, pass it to the function too, or the function looks up the name without that tenant:
+
+```typescript
+const live = estuary.getSourcePostgres({ name: "postgres" }, { provider });
+```
+
 ## Importing
 
 To manage an existing capture or materialization, declare it with its catalog name in the `import` resource option, `import_` in Python:
