@@ -98,6 +98,7 @@ Connectors configured the same way share one page, with examples and every attri
 | [Databricks](internal/resources/materializationdatabricks/README.md) | `estuary_materialization_databricks` |
 | [Dekaf](internal/resources/materializationdekaf/README.md) | `estuary_materialization_dekaf_generic`, `estuary_materialization_dekaf_bytewax`, `estuary_materialization_dekaf_clickhouse`, `estuary_materialization_dekaf_imply_polaris`, `estuary_materialization_dekaf_materialize`, `estuary_materialization_dekaf_risingwave`, `estuary_materialization_dekaf_singlestore`, `estuary_materialization_dekaf_startree`, `estuary_materialization_dekaf_tinybird` |
 | [HTTP Webhook](internal/resources/materializationwebhook/README.md) | `estuary_materialization_webhook` |
+| [MotherDuck](internal/resources/materializationmotherduck/README.md) | `estuary_materialization_motherduck` |
 | [MySQL](internal/resources/materializationmysql/README.md) | `estuary_materialization_mysql`, `estuary_materialization_aurora_mysql`, `estuary_materialization_rds_mysql` |
 | [PostgreSQL](internal/resources/materializationpostgres/README.md) | `estuary_materialization_postgres`, `estuary_materialization_aurora_postgres`, `estuary_materialization_rds_postgres` |
 | [Snowflake](internal/resources/materializationsnowflake/README.md) | `estuary_materialization_snowflake` |

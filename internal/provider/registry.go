@@ -7,6 +7,7 @@ import (
 	"github.com/estuary/terraform-provider-estuary/internal/resources/materializationdekaf"
 	"github.com/estuary/terraform-provider-estuary/internal/resources/materializationiceberg"
 	"github.com/estuary/terraform-provider-estuary/internal/resources/materializationkafka"
+	"github.com/estuary/terraform-provider-estuary/internal/resources/materializationmotherduck"
 	"github.com/estuary/terraform-provider-estuary/internal/resources/materializationmysql"
 	"github.com/estuary/terraform-provider-estuary/internal/resources/materializationpostgres"
 	"github.com/estuary/terraform-provider-estuary/internal/resources/materializations3iceberg"
@@ -48,6 +49,7 @@ var resources []func() resource.Resource = []func() resource.Resource{
 	materializationdekaf.NewTinybird,
 	materializationiceberg.New,
 	materializationkafka.New,
+	materializationmotherduck.New,
 	materializationmysql.New,
 	materializationpostgres.New,
 	materializationmysql.NewRDS,

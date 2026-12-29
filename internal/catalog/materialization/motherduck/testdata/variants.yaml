@@ -1,0 +1,89 @@
+materializations:
+  acmeCo/motherduck/s3:
+    endpoint:
+      connector:
+        image: ghcr.io/estuary/materialize-motherduck:v4
+        config:
+          token: <token>
+          database: analytics
+          schema: main
+          stagingBucket:
+            stagingBucketType: S3
+            bucketS3: acmeco-staging
+            awsAccessKeyId: AKIAIOSFODNN7EXAMPLE
+            awsSecretAccessKey: <secret-access-key>
+            region: us-east-1
+            bucketPathS3: estuary/analytics
+    bindings:
+      - resource: { table: orders }
+        source: acmeCo/shop/orders
+
+  acmeCo/motherduck/r2:
+    endpoint:
+      connector:
+        image: ghcr.io/estuary/materialize-motherduck:v4
+        config:
+          token: <token>
+          database: analytics
+          schema: main
+          stagingBucket:
+            stagingBucketType: S3
+            bucketS3: acmeco-staging
+            awsAccessKeyId: AKIAIOSFODNN7EXAMPLE
+            awsSecretAccessKey: <secret-access-key>
+            region: auto
+            endpoint: https://0123456789abcdef.r2.cloudflarestorage.com
+    bindings:
+      - resource: { table: orders }
+        source: acmeCo/shop/orders
+
+  acmeCo/motherduck/gcs:
+    endpoint:
+      connector:
+        image: ghcr.io/estuary/materialize-motherduck:v4
+        config:
+          token: <token>
+          database: analytics
+          schema: main
+          stagingBucket:
+            stagingBucketType: GCS
+            bucketGCS: acmeco-staging
+            credentialsJSON: '{"type":"service_account","private_key":"<key>"}'
+            gcsHMACAccessID: GOOG1EXAMPLE
+            gcsHMACSecret: <hmac-secret>
+    bindings:
+      - resource: { table: orders }
+        source: acmeCo/shop/orders
+
+  acmeCo/motherduck/azure:
+    endpoint:
+      connector:
+        image: ghcr.io/estuary/materialize-motherduck:v4
+        config:
+          token: <token>
+          database: analytics
+          schema: main
+          stagingBucket:
+            stagingBucketType: Azure
+            storageAccountName: acmecostaging
+            storageAccountKey: <storage-account-key>
+            containerName: staging
+            bucketPathAzure: estuary/analytics
+    bindings:
+      - resource: { table: orders }
+        source: acmeCo/shop/orders
+
+  acmeCo/motherduck/imported:
+    endpoint:
+      connector:
+        image: ghcr.io/estuary/materialize-motherduck:v4
+        config:
+          database: analytics
+          schema: main
+          stagingBucket:
+            stagingBucketType: GCS
+            bucketGCS: acmeco-staging
+            gcsHMACAccessID: GOOG1EXAMPLE
+    bindings:
+      - resource: { table: orders }
+        source: acmeCo/shop/orders

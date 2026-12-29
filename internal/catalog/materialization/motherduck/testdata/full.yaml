@@ -1,0 +1,49 @@
+materializations:
+  acmeCo/analytics/materialize-motherduck:
+    source:
+      capture: acmeCo/shop/source-postgres
+      deltaUpdates: true
+      fieldsRecommended: 1
+    targetNaming:
+      strategy: matchSourceStructure
+      schemaTemplate: "raw_{{schema}}"
+    onIncompatibleSchemaChange: disableBinding
+    endpoint:
+      connector:
+        image: ghcr.io/estuary/materialize-motherduck:v4
+        config:
+          token: <token>
+          database: analytics
+          schema: main
+          hardDelete: true
+          stagingBucket:
+            stagingBucketType: GCS
+            bucketGCS: acmeco-staging
+            credentialsJSON: '{"type":"service_account","private_key":"<key>"}'
+            gcsHMACAccessID: GOOG1EXAMPLE
+            gcsHMACSecret: <hmac-secret>
+            bucketPathGCS: estuary/analytics
+          syncSchedule:
+            syncFrequency: 15m
+            timezone: America/New_York
+            fastSyncStartTime: "09:00"
+            fastSyncStopTime: "17:00"
+            fastSyncEnabledDays: M-F
+          advanced:
+            no_flow_document: true
+            feature_flags: example_flag
+    bindings:
+      - resource: { table: orders }
+        source: acmeCo/shop/orders
+        fields:
+          recommended: 1
+
+      - resource: { table: events, schema: history, delta_updates: true }
+        source: acmeCo/shop/events
+        priority: 1
+        fields:
+          recommended: true
+
+      - resource: { table: users, schema: raw_public }
+        source: acmeCo/shop/users
+        disable: true
