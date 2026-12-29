@@ -1,0 +1,25 @@
+captures:
+  acmeCo/posthog/api-key:
+    endpoint:
+      connector:
+        image: ghcr.io/estuary/source-posthog:v1
+        config:
+          credentials:
+            credentials_title: Private App Credentials
+            access_token: <api-key>
+          organization_id: 00000000-0000-0000-0000-000000000001
+    bindings:
+      - resource: { name: Events, interval: PT5M }
+        target: acmeCo/posthog/Events
+
+  acmeCo/posthog/imported:
+    endpoint:
+      connector:
+        image: ghcr.io/estuary/source-posthog:v1
+        config:
+          credentials:
+            credentials_title: Private App Credentials
+          organization_id: 00000000-0000-0000-0000-000000000001
+    bindings:
+      - resource: { name: PersonDistinctIds, interval: PT5M, schedule: "0 0 * * 0" }
+        target: acmeCo/posthog/PersonDistinctIds

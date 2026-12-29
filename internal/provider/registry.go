@@ -22,6 +22,7 @@ import (
 	"github.com/estuary/terraform-provider-estuary/internal/resources/sourcemongodb"
 	"github.com/estuary/terraform-provider-estuary/internal/resources/sourcemysql"
 	"github.com/estuary/terraform-provider-estuary/internal/resources/sourcepostgres"
+	"github.com/estuary/terraform-provider-estuary/internal/resources/sourceposthog"
 	"github.com/estuary/terraform-provider-estuary/internal/resources/sourcesalesforce"
 	"github.com/estuary/terraform-provider-estuary/internal/resources/sourcesqlbatch"
 	"github.com/estuary/terraform-provider-estuary/internal/resources/sourcestripe"
@@ -69,6 +70,7 @@ var resources []func() resource.Resource = []func() resource.Resource{
 	sourcemysql.New,
 	sourcesqlbatch.NewMySQL,
 	sourcepostgres.New,
+	sourceposthog.New,
 	sourcemysql.NewRDS,
 	sourcepostgres.NewRDS,
 	sourcesqlbatch.NewRedshift,
@@ -93,6 +95,7 @@ var dataSources []func() datasource.DataSource = []func() datasource.DataSource{
 	sourcemysql.NewDataSource,
 	sourcesqlbatch.NewMySQLDataSource,
 	sourcepostgres.NewDataSource,
+	sourceposthog.NewDataSource,
 	sourcemysql.NewRDSDataSource,
 	sourcepostgres.NewRDSDataSource,
 	sourcesqlbatch.NewRedshiftDataSource,
