@@ -81,7 +81,7 @@ Connectors configured the same way share one page, with examples and every attri
 | [MongoDB and Amazon DocumentDB](internal/resources/sourcemongodb/README.md) | `estuary_source_mongodb`, `estuary_source_amazon_documentdb` |
 | [MySQL](internal/resources/sourcemysql/README.md) | `estuary_source_mysql`, `estuary_source_aurora_mysql`, `estuary_source_rds_mysql` |
 | [MySQL and Amazon Redshift (batch)](internal/resources/sourcesqlbatch/README.md) | `estuary_source_mysql_batch`, `estuary_source_redshift_batch` |
-| [PostgreSQL](internal/resources/sourcepostgres/README.md) | `estuary_source_postgres`, `estuary_source_aurora_postgres`, `estuary_source_rds_postgres` |
+| [PostgreSQL](internal/resources/sourcepostgres/README.md) | `estuary_source_postgres`, `estuary_source_aurora_postgres`, `estuary_source_rds_postgres`, `estuary_source_cloud_sql_postgres` |
 | [Salesforce](internal/resources/sourcesalesforce/README.md) | `estuary_source_salesforce` |
 | [Stripe](internal/resources/sourcestripe/README.md) | `estuary_source_stripe` |
 | [Zendesk Support](internal/resources/sourcezendesksupport/README.md) | `estuary_source_zendesk_support` |

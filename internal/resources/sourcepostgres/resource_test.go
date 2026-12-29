@@ -218,6 +218,7 @@ var variants []resourcetest.Variant = []resourcetest.Variant{
 	{Factory: New, Connector: self},
 	{Factory: NewAurora, Connector: aurora},
 	{Factory: NewRDS, Connector: rds},
+	{Factory: NewCloudSQL, Connector: cloudSQL},
 }
 
 // TestHostKeyRule checks the SSH host key rule on the tunnel of each sample, for every variant.

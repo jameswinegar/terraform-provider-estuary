@@ -16,6 +16,7 @@ const (
 	ImagePostgres     string = "ghcr.io/estuary/source-postgres:v3"
 	ImageAmazonAurora string = "ghcr.io/estuary/source-amazon-aurora-postgres:v3"
 	ImageAmazonRDS    string = "ghcr.io/estuary/source-amazon-rds-postgres:v3"
+	ImageCloudSQL     string = "ghcr.io/estuary/source-google-cloud-sql-postgres:v3"
 )
 
 // Connector names are the catalog name suffixes of the tasks of each image, as the dashboard names them.
@@ -23,6 +24,7 @@ const (
 	ConnectorNamePostgres     string = "source-postgres"
 	ConnectorNameAmazonAurora string = "source-amazon-aurora-postgres"
 	ConnectorNameAmazonRDS    string = "source-amazon-rds-postgres"
+	ConnectorNameCloudSQL     string = "source-google-cloud-sql-postgres"
 )
 
 const (

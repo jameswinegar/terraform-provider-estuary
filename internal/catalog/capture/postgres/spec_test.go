@@ -12,7 +12,7 @@ import (
 )
 
 func TestSpec(test *testing.T) {
-	spectest.RunCaptureSuite[Spec](test, spectest.Connector{Image: ImagePostgres, Name: ConnectorNamePostgres}, spectest.Connector{Image: ImageAmazonAurora, Name: ConnectorNameAmazonAurora}, spectest.Connector{Image: ImageAmazonRDS, Name: ConnectorNameAmazonRDS})
+	spectest.RunCaptureSuite[Spec](test, spectest.Connector{Image: ImagePostgres, Name: ConnectorNamePostgres}, spectest.Connector{Image: ImageAmazonAurora, Name: ConnectorNameAmazonAurora}, spectest.Connector{Image: ImageAmazonRDS, Name: ConnectorNameAmazonRDS}, spectest.Connector{Image: ImageCloudSQL, Name: ConnectorNameCloudSQL})
 }
 
 func TestSchemaConformance(test *testing.T) {
@@ -78,6 +78,26 @@ func TestSampleAuthVariants(test *testing.T) {
 				test.Errorf("database = %q, user = %q, want postgres and flow_capture", config.Database, config.User)
 			}
 		})
+	}
+}
+
+func TestSampleCloudSQLProxy(test *testing.T) {
+	var spec Spec = spectest.DecodeCaptures[Spec](test, "testdata/variants.yaml")["acmeCo/cloud-sql/postgres-iam-proxy"]
+
+	var config Config = spec.Endpoint.Connector.Config
+
+	if config.Credentials == nil || config.Credentials.AuthType != auth.DatabaseAuthTypeGCPIAM {
+		test.Fatalf("credentials = %+v, want auth_type %q", config.Credentials, auth.DatabaseAuthTypeGCPIAM)
+	}
+
+	spectest.AssertDatabaseCredentials(test, config.Credentials.DatabaseCredentials)
+
+	if tunnel := config.NetworkTunnel; tunnel == nil || tunnel.SSHForwarding == nil || !tunnel.SSHForwarding.SkipHostKeyVerification || tunnel.SSHForwarding.PrivateKey == "" {
+		test.Errorf("networkTunnel = %+v, want a tunnel with its key and no host key check", tunnel)
+	}
+
+	if advanced := config.Advanced; advanced == nil || advanced.SSLMode != sslmode.PostgresDisable || advanced.SlotName != "shop_slot" || advanced.PublicationName != "shop_publication" {
+		test.Errorf("advanced = %+v, want sslmode disable and an explicit slot and publication", advanced)
 	}
 }
 

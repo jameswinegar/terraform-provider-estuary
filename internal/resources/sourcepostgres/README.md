@@ -8,13 +8,15 @@ They're configured the same way. Pick the resource matching your database:
 
 | Resource | Database | Default image | Connector name |
 |---|---|---|---|
-| `estuary_source_postgres` | [PostgreSQL](https://docs.estuary.dev/reference/Connectors/capture-connectors/PostgreSQL/), self-hosted or on Google Cloud SQL, Azure Database for PostgreSQL and other platforms | `ghcr.io/estuary/source-postgres:v3` | `source-postgres` |
+| `estuary_source_postgres` | [PostgreSQL](https://docs.estuary.dev/reference/Connectors/capture-connectors/PostgreSQL/), self-hosted or on Azure Database for PostgreSQL and other platforms | `ghcr.io/estuary/source-postgres:v3` | `source-postgres` |
 | `estuary_source_aurora_postgres` | [Amazon Aurora for PostgreSQL](https://docs.estuary.dev/reference/Connectors/capture-connectors/PostgreSQL/amazon-aurora-postgres/) | `ghcr.io/estuary/source-amazon-aurora-postgres:v3` | `source-amazon-aurora-postgres` |
 | `estuary_source_rds_postgres` | [Amazon RDS for PostgreSQL](https://docs.estuary.dev/reference/Connectors/capture-connectors/PostgreSQL/amazon-rds-postgres/) | `ghcr.io/estuary/source-amazon-rds-postgres:v3` | `source-amazon-rds-postgres` |
+| `estuary_source_cloud_sql_postgres` | [Google Cloud SQL for PostgreSQL](https://docs.estuary.dev/reference/Connectors/capture-connectors/PostgreSQL/google-cloud-sql-postgres/) | `ghcr.io/estuary/source-google-cloud-sql-postgres:v3` | `source-google-cloud-sql-postgres` |
 
 ## Table of Contents
 
 - [Example Usage](#example-usage)
+- [Importing](#importing)
 - [Attributes](#attributes)
   - [`auto_discover`](#auto_discover)
   - [`backfill`](#backfill)
@@ -171,8 +173,64 @@ resource "estuary_source_aurora_postgres" "private" {
 }
 ```
 
+A Google Cloud SQL capture with IAM authentication, through the Cloud SQL Auth Proxy running on an SSH bastion. The proxy encrypts the connection to the database, so the connector's own TLS is disabled:
+
+```hcl
+resource "estuary_source_cloud_sql_postgres" "private" {
+  name = "cloud-sql/private"
+
+  config = {
+    address      = "127.0.0.1:5432"
+    user         = "estuary-capture@my-project.iam"
+    database     = "shop"
+    history_mode = false
+
+    credentials = {
+      auth_type                           = "GCPIAM"
+      gcp_service_account_to_impersonate  = "estuary-capture@my-project.iam.gserviceaccount.com"
+      gcp_workload_identity_pool_audience = "//iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/estuary/providers/estuary"
+    }
+
+    network_tunnel = {
+      ssh_forwarding = {
+        ssh_endpoint = "ssh://estuary@bastion.example.com:22"
+        private_key  = var.ssh_private_key
+        known_hosts  = "bastion.example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICgvE6rQYkfQGXKCdDuM5E0v1DG4uDzGqizWTZBE/9QX"
+      }
+    }
+
+    advanced = {
+      publication_name = "shop_publication"
+      slot_name        = "shop_slot"
+      sslmode          = "disable"
+    }
+  }
+
+  bindings = [
+    {
+      resource = {
+        namespace = "public"
+        stream    = "payments"
+      }
+    },
+  ]
+}
+```
+
+A Cloud SQL capture already managed by `estuary_source_postgres` keeps working there. The two resources use different connector images, so moving one to `estuary_source_cloud_sql_postgres` creates a new capture.
+
 > [!NOTE]
 > `password` and `private_key` are [write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) attributes: Terraform never stores them in state or shows them in plans, and keeps only a salted hash of each to detect changes. See [Secrets](../../../docs/guides/secrets.md).
+
+## Importing
+
+```bash
+terraform import estuary_source_cloud_sql_postgres.shop acmeCo/shop/source-google-cloud-sql-postgres
+```
+
+Set `name` with the tenant in the configuration, such as `acmeCo/shop`, as the import stores it. Without the tenant, the first plan shows a change to `name`. Applying it only rewrites `name` in state and publishes nothing.
+
+Secrets and bindings aren't imported, see [Existing Pipelines](../../../docs/guides/existing-pipelines.md). A configuration that matches the live endpoint and leaves `password` and `private_key` out plans no changes, and applies keep the ones Estuary holds. Once the configuration sets a secret or changes `config`, the apply publishes the endpoint with the secrets the configuration sets and no others, so set all of them in that change, or the plan fails.
 
 ## Attributes
 
@@ -325,7 +383,7 @@ Backfill control of the binding. See [Backfill Control](../../../docs/guides/bac
 
 ## Data Source
 
-`data "estuary_source_postgres"`, `data "estuary_source_aurora_postgres"` and `data "estuary_source_rds_postgres"` read every live binding of a capture by name: the declared ones, those discovery (`auto_discover`) adds and those added in the dashboard. Terraform doesn't manage live bindings, so the resource neither stores them nor shows them in plans: read them here, for a capture of this configuration or one managed elsewhere:
+`data "estuary_source_postgres"`, `data "estuary_source_aurora_postgres"`, `data "estuary_source_rds_postgres"` and `data "estuary_source_cloud_sql_postgres"` read every live binding of a capture by name: the declared ones, those discovery (`auto_discover`) adds and those added in the dashboard. Terraform doesn't manage live bindings, so the resource neither stores them nor shows them in plans: read them here, for a capture of this configuration or one managed elsewhere:
 
 ```hcl
 # A capture of this configuration

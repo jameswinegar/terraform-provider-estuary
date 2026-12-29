@@ -177,3 +177,36 @@ captures:
     bindings:
       - resource: { namespace: public, stream: orders }
         target: acmeCo/rds/orders
+
+  acmeCo/cloud-sql/postgres-iam-proxy:
+    autoDiscover:
+      addNewBindings: true
+      evolveIncompatibleCollections: true
+    endpoint:
+      connector:
+        image: ghcr.io/estuary/source-google-cloud-sql-postgres:v3
+        config:
+          address: 127.0.0.1:5432
+          user: estuary-capture@my-project.iam
+          database: shop
+          historyMode: false
+          credentials:
+            auth_type: GCPIAM
+            gcp_service_account_to_impersonate: estuary-capture@my-project.iam.gserviceaccount.com
+            gcp_workload_identity_pool_audience: //iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/estuary/providers/estuary
+          networkTunnel:
+            sshForwarding:
+              sshEndpoint: ssh://estuary@bastion.example.com:22
+              privateKey: |
+                -----BEGIN RSA PRIVATE KEY-----
+                <private-key>
+                -----END RSA PRIVATE KEY-----
+              skipHostKeyVerification: true
+          advanced:
+            publicationName: shop_publication
+            slotName: shop_slot
+            watermarksTable: public.shop_watermarks
+            sslmode: disable
+    bindings:
+      - resource: { namespace: public, stream: orders }
+        target: acmeCo/cloud-sql/public/orders

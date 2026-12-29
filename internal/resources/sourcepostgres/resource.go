@@ -11,7 +11,7 @@ var self builder.Connector = builder.Connector{
 	TypeName:      "source_postgres",
 	Image:         postgres.ImagePostgres,
 	ConnectorName: postgres.ConnectorNamePostgres,
-	Description:   "Captures tables of a PostgreSQL database, such as a self-hosted server, Google Cloud SQL or Azure Database for PostgreSQL, into Estuary collections, through change data capture with PostgreSQL logical replication.",
+	Description:   "Captures tables of a PostgreSQL database, such as a self-hosted server or Azure Database for PostgreSQL, into Estuary collections, through change data capture with PostgreSQL logical replication.",
 }
 
 var aurora builder.Connector = builder.Connector{
@@ -26,6 +26,13 @@ var rds builder.Connector = builder.Connector{
 	Image:         postgres.ImageAmazonRDS,
 	ConnectorName: postgres.ConnectorNameAmazonRDS,
 	Description:   "Captures tables of an Amazon RDS for PostgreSQL database into Estuary collections, through change data capture with PostgreSQL logical replication.",
+}
+
+var cloudSQL builder.Connector = builder.Connector{
+	TypeName:      "source_cloud_sql_postgres",
+	Image:         postgres.ImageCloudSQL,
+	ConnectorName: postgres.ConnectorNameCloudSQL,
+	Description:   "Captures tables of a Google Cloud SQL for PostgreSQL database into Estuary collections, through change data capture with PostgreSQL logical replication.",
 }
 
 // New returns the estuary_source_postgres resource.
@@ -45,3 +52,9 @@ var NewRDS func() resource.Resource = builder.NewCapture[postgres.Config, postgr
 
 // NewRDSDataSource returns the estuary_source_rds_postgres data source, reading the live bindings of a capture by name.
 var NewRDSDataSource func() datasource.DataSource = builder.NewCaptureDataSource[postgres.Config, postgres.Resource](rds)
+
+// NewCloudSQL returns the estuary_source_cloud_sql_postgres resource.
+var NewCloudSQL func() resource.Resource = builder.NewCapture[postgres.Config, postgres.Resource](cloudSQL)
+
+// NewCloudSQLDataSource returns the estuary_source_cloud_sql_postgres data source, reading the live bindings of a capture by name.
+var NewCloudSQLDataSource func() datasource.DataSource = builder.NewCaptureDataSource[postgres.Config, postgres.Resource](cloudSQL)

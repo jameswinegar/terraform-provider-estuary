@@ -2,12 +2,12 @@
 page_title: "estuary_source_postgres Resource - Estuary"
 subcategory: "Captures"
 description: |-
-  Captures tables of a PostgreSQL database, such as a self-hosted server, Google Cloud SQL or Azure Database for PostgreSQL, into Estuary collections, through change data capture with PostgreSQL logical replication.
+  Captures tables of a PostgreSQL database, such as a self-hosted server or Azure Database for PostgreSQL, into Estuary collections, through change data capture with PostgreSQL logical replication.
 ---
 
 # estuary_source_postgres (Resource)
 
-Captures tables of a PostgreSQL database, such as a self-hosted server, Google Cloud SQL or Azure Database for PostgreSQL, into Estuary collections, through change data capture with PostgreSQL logical replication.
+Captures tables of a PostgreSQL database, such as a self-hosted server or Azure Database for PostgreSQL, into Estuary collections, through change data capture with PostgreSQL logical replication.
 
 See the [Bindings](https://registry.terraform.io/providers/estuary/estuary/latest/docs/guides/bindings), [Backfills](https://registry.terraform.io/providers/estuary/estuary/latest/docs/guides/backfills) and [Secrets](https://registry.terraform.io/providers/estuary/estuary/latest/docs/guides/secrets) guides for how the provider manages them.
 
