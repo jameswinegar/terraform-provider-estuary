@@ -11,6 +11,7 @@ BREAKING CHANGES:
 ENHANCEMENTS:
 
 * `resource/estuary_source_postgres`, `resource/estuary_source_aurora_postgres`, `resource/estuary_source_rds_postgres`: Add `credentials.aws_rds_endpoint`, the RDS or Aurora endpoint the connector generates its AWS IAM tokens for when `address` points at a PrivateLink endpoint or a load balancer.
+* All resources: Add the read-only `id`, the same value as `catalog_name`, for tools that identify a resource by its id, such as Pulumi. Existing state gets it on the next refresh, and plans show no change.
 
 ## 0.1.3 (December 21, 2026)
 

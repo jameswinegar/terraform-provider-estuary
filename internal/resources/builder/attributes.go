@@ -6,6 +6,7 @@ import (
 
 // Entry attributes.
 const (
+	idAttribute                    string = "id"
 	nameAttribute                  string = "name"
 	catalogNameAttribute           string = "catalog_name"
 	dataPlaneAttribute             string = "data_plane"
@@ -48,6 +49,7 @@ const (
 
 // Paths of the entry attributes read by path.
 var (
+	idPath                    *tftypes.AttributePath = tftypes.NewAttributePath().WithAttributeName(idAttribute)
 	catalogNamePath           *tftypes.AttributePath = tftypes.NewAttributePath().WithAttributeName(catalogNameAttribute)
 	dataPlanePath             *tftypes.AttributePath = tftypes.NewAttributePath().WithAttributeName(dataPlaneAttribute)
 	shardsPath                *tftypes.AttributePath = tftypes.NewAttributePath().WithAttributeName(shardsAttribute)

@@ -135,6 +135,7 @@ A capture created through the dashboard's Facebook login holds the app ID, app s
 |---|---|---|---|
 | `name` | String | Yes | Capture name (e.g., `ads`). The provider `tenant` is added in front and `/source-facebook-marketing-native` at the end, unless they're already there. |
 | `catalog_name` | String | Read-only | Catalog name the capture was created or imported under, with the tenant and connector name. Refreshes and deletions address it, so a provider `tenant` change replaces the capture. |
+| `id` | String | Read-only | Same as `catalog_name`, for tools that identify a resource by its id, such as Pulumi. |
 | `data_plane` | String | No | Data plane the capture runs in (e.g., `ops/dp/public/example-data-plane`), defaulting to the provider `data_plane` when the capture is created. Estuary can't move a live capture, so setting another data plane than it runs in fails the plan. See [Use Several Data Planes](../../../docs/guides/multiple-environments.md#use-several-data-planes). |
 | `image` | String | No | Connector image. Defaults to `ghcr.io/estuary/source-facebook-marketing-native:v1`, and only its tag can change. See [Connector Versions](../../../docs/guides/task-settings.md#connector-versions). |
 | `auto_discover` | Object | No | Periodically checks the ad accounts for new resources and schema changes. See [`auto_discover`](#auto_discover). |

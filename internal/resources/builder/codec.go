@@ -120,6 +120,11 @@ func newCodec[D Document[D, S], S any](connector Connector, catalogType catalogT
 		Required: true,
 	}
 
+	attributes[idAttribute] = schema.StringAttribute{
+		Description: "Same as catalog_name, for tools that identify a resource by its id, such as Pulumi.",
+		Computed:    true,
+	}
+
 	attributes[catalogNameAttribute] = schema.StringAttribute{
 		Description: "Catalog name the " + catalogType.name + " was created or imported under, with the tenant and connector name. " +
 			"Refreshes and deletions address it, so a provider tenant change replaces the " + catalogType.name + " under the new " +

@@ -726,8 +726,10 @@ func TestResourceModifyPlanReplacesOnCatalogNameChange(test *testing.T) {
 
 		var planned string = entry.catalogName(expected.plan)
 
-		if got := blockAttribute(modifyPlanResp.Plan.Raw, catalogNameAttribute, tftypes.String); !got.Equal(tftypes.NewValue(tftypes.String, planned)) {
-			test.Errorf("%s: planned catalog_name = %v, want %s", name, got, planned)
+		for _, attribute := range []string{catalogNameAttribute, idAttribute} {
+			if got := blockAttribute(modifyPlanResp.Plan.Raw, attribute, tftypes.String); !got.Equal(tftypes.NewValue(tftypes.String, planned)) {
+				test.Errorf("%s: planned %s = %v, want %s", name, attribute, got, planned)
+			}
 		}
 	}
 }
@@ -794,12 +796,38 @@ func TestResourceStoresTheCatalogName(test *testing.T) {
 		test.Fatalf("read: %v, import: %v", readResp.Diagnostics, importResp.Diagnostics)
 	}
 
-	if got := blockAttribute(readResp.State.Raw, catalogNameAttribute, tftypes.String); !got.Equal(want) {
-		test.Errorf("refreshed catalog_name = %v, want %v filled in for state written before it existed", got, want)
+	for _, attribute := range []string{catalogNameAttribute, idAttribute} {
+		if got := blockAttribute(readResp.State.Raw, attribute, tftypes.String); !got.Equal(want) {
+			test.Errorf("refreshed %s = %v, want %v filled in for state written before it existed", attribute, got, want)
+		}
+
+		if got := blockAttribute(importResp.State.Raw, attribute, tftypes.String); !got.Equal(want) {
+			test.Errorf("imported %s = %v, want %v", attribute, got, want)
+		}
+	}
+}
+
+func TestResourcePlansAnUnknownNameAsAnUnknownID(test *testing.T) {
+	entry := newTestCaptureEntry(&testBackend{})
+
+	plan, err := entry.codec.Value("movies", testCaptureSpec)
+
+	if err == nil {
+		plan, err = withValue(plan, tftypes.NewAttributePath().WithAttributeName(nameAttribute), tftypes.UnknownValue)
 	}
 
-	if got := blockAttribute(importResp.State.Raw, catalogNameAttribute, tftypes.String); !got.Equal(want) {
-		test.Errorf("imported catalog_name = %v, want %v", got, want)
+	if err == nil {
+		plan, err = entry.planCatalogName(plan)
+	}
+
+	if err != nil {
+		test.Fatal(err)
+	}
+
+	for _, attribute := range []string{catalogNameAttribute, idAttribute} {
+		if got := blockAttribute(plan, attribute, tftypes.String); got.IsKnown() {
+			test.Errorf("planned %s = %v, want it unknown while name is", attribute, got)
+		}
 	}
 }
 

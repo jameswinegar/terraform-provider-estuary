@@ -20,7 +20,7 @@ import (
 func computedByRead(path *tftypes.AttributePath) bool {
 	_, isResourcePath := bindingAttributeElement(path, resourcePathAttribute)
 
-	return path.Equal(catalogNamePath) || isResourcePath
+	return path.Equal(catalogNamePath) || path.Equal(idPath) || isResourcePath
 }
 
 func liveCapture(bindings ...any) map[string]any {

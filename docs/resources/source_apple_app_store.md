@@ -81,6 +81,7 @@ resource "estuary_source_apple_app_store" "apps" {
 ### Read-Only
 
 - `catalog_name` (String) Catalog name the capture was created or imported under, with the tenant and connector name. Refreshes and deletions address it, so a provider tenant change replaces the capture under the new tenant, with a plan warning, instead of managing whatever entry has its name there.
+- `id` (String) Same as catalog_name, for tools that identify a resource by its id, such as Pulumi.
 
 <a id="nestedatt--bindings"></a>
 ### Nested Schema for `bindings`

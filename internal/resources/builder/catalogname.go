@@ -17,24 +17,33 @@ func (entryResource *entryResource[D, S]) storedCatalogName(state tftypes.Value,
 	return entryResource.catalogName(name)
 }
 
-// planCatalogName plans the catalog name of the planned name under the current tenant, unknown while name is.
+// planCatalogName plans the catalog name, and the id, of the planned name under the current tenant, unknown while name is.
 func (entryResource *entryResource[D, S]) planCatalogName(plan tftypes.Value) (tftypes.Value, error) {
 	name, isKnown := known[string](blockAttribute(plan, nameAttribute, tftypes.String))
 
 	if !isKnown {
-		return withAttribute(plan, catalogNamePath, func(tftypes.Value) tftypes.Value {
-			return tftypes.NewValue(tftypes.String, tftypes.UnknownValue)
-		})
+		return withCatalogNameValue(plan, tftypes.NewValue(tftypes.String, tftypes.UnknownValue))
 	}
 
 	return withCatalogName(plan, entryResource.catalogName(name))
 }
 
-// withCatalogName returns value with catalog_name set to catalogName.
+// withCatalogName returns value with catalog_name and id set to catalogName.
 func withCatalogName(value tftypes.Value, catalogName string) (tftypes.Value, error) {
-	return withAttribute(value, catalogNamePath, func(tftypes.Value) tftypes.Value {
-		return tftypes.NewValue(tftypes.String, catalogName)
-	})
+	return withCatalogNameValue(value, tftypes.NewValue(tftypes.String, catalogName))
+}
+
+// withCatalogNameValue returns value with catalog_name and id set to catalogName, which may be unknown.
+func withCatalogNameValue(value tftypes.Value, catalogName tftypes.Value) (tftypes.Value, error) {
+	var set func(tftypes.Value) tftypes.Value = func(tftypes.Value) tftypes.Value { return catalogName }
+
+	value, err := withAttribute(value, catalogNamePath, set)
+
+	if err != nil {
+		return value, err
+	}
+
+	return withAttribute(value, idPath, set)
 }
 
 // warnTenantChange warns when a provider tenant change, not name, moves the entry to another catalog name, as the
