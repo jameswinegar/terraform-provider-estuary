@@ -253,7 +253,21 @@ Optional:
 - `discover_unpublished_tables` (Boolean) Also discovers the tables missing from the publication, adding them to it at capture time when the user has the permissions to. Combined with advanced.discover_unpublished_tables.
 - `exclude_schemas` (List of String) Never discovers tables in these schemas.
 - `include_schemas` (List of String) Only discovers tables in these schemas. Combined with advanced.discover_schemas.
+- `rules` (Attributes List) Rules run in order on the tables the other filters keep, to include or exclude them or to set their destination collection. (see [below for nested schema](#nestedatt--config--discovery_filters--rules))
 - `table_patterns` (List of String) Only discovers tables matching at least one of these glob patterns, using * and ? as wildcards. A pattern with a . matches schema.table (e.g., 'public.orders_*'), a pattern without one matches the table name in any schema.
+
+<a id="nestedatt--config--discovery_filters--rules"></a>
+### Nested Schema for `config.discovery_filters.rules`
+
+Required:
+
+- `action` (String) What the rule does with the tables it matches: 'include' or 'exclude' them, or 'map' them to collection.
+- `pattern` (String) Glob matching a table name, or a schema-qualified one (e.g., 'public.orders_*').
+
+Optional:
+
+- `collection` (String) Name of the destination collection, required with 'map' and only used with it. {schema} and {table} stand for the names of the source table. Tables sharing a collection must have the same structure and primary key.
+
 
 
 <a id="nestedatt--config--network_tunnel"></a>

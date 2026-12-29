@@ -26,6 +26,14 @@ captures:
               - public.orders*
               - customers
             discover_unpublished_tables: true
+            rules:
+              - action: exclude
+                pattern: public.orders_archive
+              - action: map
+                pattern: public.orders_*
+                collection: acmeCo/aurora/{schema}/orders
+              - action: include
+                pattern: customers
           advanced:
             publicationName: estuary_publication
             slotName: estuary_slot

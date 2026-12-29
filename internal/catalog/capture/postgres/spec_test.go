@@ -15,25 +15,12 @@ func TestSpec(test *testing.T) {
 	spectest.RunCaptureSuite[Spec](test, spectest.Connector{Image: ImagePostgres, Name: ConnectorNamePostgres}, spectest.Connector{Image: ImageAmazonAurora, Name: ConnectorNameAmazonAurora}, spectest.Connector{Image: ImageAmazonRDS, Name: ConnectorNameAmazonRDS})
 }
 
-// snapshotDiscoveryFilters is DiscoveryFilters as the schema snapshot declares it: with rules, the ordered include,
-// exclude and map rules the spec doesn't map yet.
-type snapshotDiscoveryFilters struct {
-	DiscoveryFilters `yaml:",inline"`
-	Rules            []map[string]any `yaml:"rules,omitempty"`
-}
-
-// snapshotConfig is Config with its discovery filters as the schema snapshot declares them.
-type snapshotConfig struct {
-	Config           `yaml:",inline"`
-	DiscoveryFilters *snapshotDiscoveryFilters `yaml:"discoveryFilters,omitempty"`
-}
-
 func TestSchemaConformance(test *testing.T) {
-	spectest.AssertConformsToSchema[snapshotConfig, Resource](test, "password", "primary_key")
+	spectest.AssertConformsToSchema[Config, Resource](test, "password", "primary_key")
 }
 
 func TestEnumTagsMatchLists(test *testing.T) {
-	spectest.AssertEnumTags[Spec](test, StatementTimeouts, auth.DatabaseAuthTypes, sslmode.PostgresModes, sqlcapture.BackfillModes)
+	spectest.AssertEnumTags[Spec](test, DiscoveryActions, StatementTimeouts, auth.DatabaseAuthTypes, sslmode.PostgresModes, sqlcapture.BackfillModes)
 }
 
 func TestSampleAuthVariants(test *testing.T) {
@@ -120,6 +107,11 @@ func TestSampleFullSpec(test *testing.T) {
 		ExcludeSchemas:            []string{"audit"},
 		TablePatterns:             []string{"public.orders*", "customers"},
 		DiscoverUnpublishedTables: true,
+		Rules: []DiscoveryRule{
+			{Action: DiscoveryActionExclude, Pattern: "public.orders_archive"},
+			{Action: DiscoveryActionMap, Pattern: "public.orders_*", Collection: "acmeCo/aurora/{schema}/orders"},
+			{Action: DiscoveryActionInclude, Pattern: "customers"},
+		},
 	}
 
 	expectedAdvanced := Advanced{

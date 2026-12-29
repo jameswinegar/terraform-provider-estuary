@@ -248,6 +248,10 @@ Backfill control of the whole capture, as the dashboard's **Backfill** button an
 | `exclude_schemas` | List of Strings | No | Never discovers tables in these schemas. |
 | `table_patterns` | List of Strings | No | Only discovers tables matching at least one of these glob patterns, using `*` and `?` as wildcards. A pattern with a `.` matches `schema.table` (e.g., `public.orders_*`), a pattern without one matches the table name in any schema. |
 | `discover_unpublished_tables` | Bool | No | Also discovers the tables missing from the publication, adding them to it at capture time when the user has the permissions to. Combined with `advanced.discover_unpublished_tables`. |
+| `rules` | List of Objects | No | Rules run in order on the tables the other filters keep, to include or exclude them or to set their destination collection. |
+| `rules.action` | String | Yes | What the rule does with the tables it matches: `include` or `exclude` them, or `map` them to `collection`. |
+| `rules.pattern` | String | Yes | Glob matching a table name, or a schema-qualified one (e.g., `public.orders_*`). |
+| `rules.collection` | String | With `map` | Name of the destination collection. `{schema}` and `{table}` stand for the names of the source table. Tables sharing a collection must have the same structure and primary key. |
 
 > [!TIP]
 > With auto discovery enabled, a table these filters stop matching is deactivated the next time discovery runs.

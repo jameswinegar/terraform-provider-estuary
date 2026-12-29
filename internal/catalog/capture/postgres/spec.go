@@ -46,12 +46,36 @@ var StatementTimeouts = []StatementTimeout{
 	StatementTimeout30m,
 }
 
+// DiscoveryAction is what a discovery rule does with the tables it matches.
+type DiscoveryAction string
+
+const (
+	DiscoveryActionInclude DiscoveryAction = "include"
+	DiscoveryActionExclude DiscoveryAction = "exclude"
+	DiscoveryActionMap     DiscoveryAction = "map"
+)
+
+// DiscoveryActions lists every supported discovery rule action, useful for schema validators.
+var DiscoveryActions = []DiscoveryAction{
+	DiscoveryActionInclude,
+	DiscoveryActionExclude,
+	DiscoveryActionMap,
+}
+
+// DiscoveryRule includes or excludes the tables matching Pattern, or maps them to Collection.
+type DiscoveryRule struct {
+	Action     DiscoveryAction `yaml:"action" enum:"include,exclude,map" description:"What the rule does with the tables it matches: 'include' or 'exclude' them, or 'map' them to collection."`
+	Pattern    string          `yaml:"pattern" description:"Glob matching a table name, or a schema-qualified one (e.g., 'public.orders_*')."`
+	Collection string          `yaml:"collection,omitempty" description:"Name of the destination collection, required with 'map' and only used with it. {schema} and {table} stand for the names of the source table. Tables sharing a collection must have the same structure and primary key."`
+}
+
 // DiscoveryFilters restricts which tables are visible to discovery.
 type DiscoveryFilters struct {
-	IncludeSchemas            []string `yaml:"include_schemas,omitempty" description:"Only discovers tables in these schemas. Combined with advanced.discover_schemas."`
-	ExcludeSchemas            []string `yaml:"exclude_schemas,omitempty" description:"Never discovers tables in these schemas."`
-	TablePatterns             []string `yaml:"table_patterns,omitempty" description:"Only discovers tables matching at least one of these glob patterns, using * and ? as wildcards. A pattern with a . matches schema.table (e.g., 'public.orders_*'), a pattern without one matches the table name in any schema."`
-	DiscoverUnpublishedTables bool     `yaml:"discover_unpublished_tables,omitempty" description:"Also discovers the tables missing from the publication, adding them to it at capture time when the user has the permissions to. Combined with advanced.discover_unpublished_tables."`
+	IncludeSchemas            []string        `yaml:"include_schemas,omitempty" description:"Only discovers tables in these schemas. Combined with advanced.discover_schemas."`
+	ExcludeSchemas            []string        `yaml:"exclude_schemas,omitempty" description:"Never discovers tables in these schemas."`
+	TablePatterns             []string        `yaml:"table_patterns,omitempty" description:"Only discovers tables matching at least one of these glob patterns, using * and ? as wildcards. A pattern with a . matches schema.table (e.g., 'public.orders_*'), a pattern without one matches the table name in any schema."`
+	DiscoverUnpublishedTables bool            `yaml:"discover_unpublished_tables,omitempty" description:"Also discovers the tables missing from the publication, adding them to it at capture time when the user has the permissions to. Combined with advanced.discover_unpublished_tables."`
+	Rules                     []DiscoveryRule `yaml:"rules,omitempty" description:"Rules run in order on the tables the other filters keep, to include or exclude them or to set their destination collection."`
 }
 
 // Advanced carries the advanced endpoint options, including replication, backfill and discovery settings.

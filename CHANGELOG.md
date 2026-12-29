@@ -11,6 +11,7 @@ BREAKING CHANGES:
 ENHANCEMENTS:
 
 * `resource/estuary_source_postgres`, `resource/estuary_source_aurora_postgres`, `resource/estuary_source_rds_postgres`: Add `credentials.aws_rds_endpoint`, the RDS or Aurora endpoint the connector generates its AWS IAM tokens for when `address` points at a PrivateLink endpoint or a load balancer.
+* `resource/estuary_source_postgres`, `resource/estuary_source_aurora_postgres`, `resource/estuary_source_rds_postgres`: Add `discovery_filters.rules`, ordered rules including or excluding discovered tables or mapping them to a collection.
 * `provider`: The `private_key` of an SSH tunnel is optional on an imported resource, whose applies then keep the key Estuary holds. The plan still requires it to add a tunnel.
 
 BUG FIXES:
