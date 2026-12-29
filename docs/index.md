@@ -76,6 +76,7 @@ An attribute set in the provider block overrides its environment variable. Every
 - [Task Settings](https://registry.terraform.io/providers/estuary/estuary/latest/docs/guides/task-settings)
 - [Multiple Environments](https://registry.terraform.io/providers/estuary/estuary/latest/docs/guides/multiple-environments)
 - [Pulumi](https://registry.terraform.io/providers/estuary/estuary/latest/docs/guides/pulumi)
+- [OpenTofu](https://registry.terraform.io/providers/estuary/estuary/latest/docs/guides/opentofu)
 
 ## Using These Docs With an AI Assistant
 
