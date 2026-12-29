@@ -11,6 +11,13 @@ BREAKING CHANGES:
 ENHANCEMENTS:
 
 * `resource/estuary_source_postgres`, `resource/estuary_source_aurora_postgres`, `resource/estuary_source_rds_postgres`: Add `credentials.aws_rds_endpoint`, the RDS or Aurora endpoint the connector generates its AWS IAM tokens for when `address` points at a PrivateLink endpoint or a load balancer.
+* `provider`: The `private_key` of an SSH tunnel is optional on an imported resource, whose applies then keep the key Estuary holds. The plan still requires it to add a tunnel.
+
+BUG FIXES:
+
+* `provider`: The first apply after an import no longer publishes a resource whose live spec only differs by empty values no attribute can show, such as a blank `mode` or `deltaUpdates: false`.
+* `provider`: The plan fails when it would publish the endpoint of an imported resource, or rename it, without a secret Estuary holds and the configuration leaves out. The apply used to publish the endpoint without the secret, with no warning.
+* `provider`: Applies keep the deprecated `source.targetNaming` of a materialization, which they used to remove, resetting it to its default.
 
 ## 0.1.3 (December 21, 2026)
 

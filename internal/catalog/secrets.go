@@ -14,6 +14,8 @@ const encryptedSuffix string = "_sops"
 
 const encryptedPrefix string = "ENC["
 
+const secretPlaceholder string = "<encrypted>"
+
 // WithoutSecrets returns a copy of the spec without sops metadata and encrypted values, which can't be decrypted.
 func WithoutSecrets(spec map[string]any) map[string]any {
 	stripped, _ := withoutSecrets(spec).(map[string]any)
@@ -43,6 +45,46 @@ func withoutSecrets(value any) any {
 		}
 
 		return stripped
+	}
+
+	return value
+}
+
+// WithSecretPlaceholders returns a copy of the spec without sops metadata, holding a placeholder under the plain key of
+// each encrypted value, which tells the secrets Estuary holds from the ones it doesn't.
+func WithSecretPlaceholders(spec map[string]any) map[string]any {
+	replaced, _ := withSecretPlaceholders(spec).(map[string]any)
+
+	return replaced
+}
+
+func withSecretPlaceholders(value any) any {
+	switch typed := value.(type) {
+	case map[string]any:
+		var replaced map[string]any = make(map[string]any, len(typed))
+
+		for key, nested := range typed {
+			if key == sopsKey {
+				continue
+			}
+
+			if encryptedField(key, nested) {
+				replaced[strings.TrimSuffix(key, encryptedSuffix)] = secretPlaceholder
+				continue
+			}
+
+			replaced[key] = withSecretPlaceholders(nested)
+		}
+
+		return replaced
+	case []any:
+		var replaced []any = make([]any, len(typed))
+
+		for index, item := range typed {
+			replaced[index] = withSecretPlaceholders(item)
+		}
+
+		return replaced
 	}
 
 	return value

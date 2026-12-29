@@ -80,7 +80,7 @@ func liveDocument(sealed map[string]any) map[string]any {
 		delete(catalog.BindingResource(binding), catalog.ResourceMetaKey)
 	}
 
-	delete(utils.Lookup(live, catalog.SourceKey), "targetNaming")
+	delete(utils.Lookup(live, catalog.SourceKey), catalog.SourceTargetNamingKey)
 
 	return live
 }

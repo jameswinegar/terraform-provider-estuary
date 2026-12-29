@@ -159,6 +159,10 @@ func (entryResource *entryResource[D, S]) ModifyPlan(ctx context.Context, modify
 		modifyPlanResp.Diagnostics.Append(entryResource.warnAddedBindings(planned, modifyPlanReq.State.Raw)...)
 	}
 
+	if !modifyPlanResp.Diagnostics.HasError() {
+		modifyPlanResp.Diagnostics.Append(entryResource.planOmittedSecrets(ctx, planned, modifyPlanReq.Config.Raw, modifyPlanReq.State.Raw)...)
+	}
+
 	if modifyPlanReq.State.Raw.IsNull() || modifyPlanResp.Diagnostics.HasError() {
 		return
 	}
@@ -497,7 +501,29 @@ func (entryResource *entryResource[D, S]) apply(ctx context.Context, plan tfsdk.
 
 	publication.liveBindings = catalog.Bindings(live)
 
-	if live != nil && len(publication.resets) == 0 && reflect.DeepEqual(document, live) {
+	// The plan checked the values it knew.
+	if live == nil {
+		diagnostics.Append(entryResource.validateOmittedSecrets(planned, tftypes.Value{}, nil)...)
+	} else if !reflect.DeepEqual(document[catalog.EndpointKey], live[catalog.EndpointKey]) {
+		diagnostics.Append(entryResource.validateOmittedSecrets(planned, prior.Raw, live)...)
+	}
+
+	if diagnostics.HasError() {
+		return "", diagnostics
+	}
+
+	var unchanged bool
+
+	if live != nil && len(publication.resets) == 0 {
+		unchanged, err = entryResource.codec.publishesNothing(document, live)
+
+		if err != nil {
+			diagnostics.AddError("Comparing "+entryResource.catalogType.name+" "+catalogName+" with its live spec", err.Error())
+			return "", diagnostics
+		}
+	}
+
+	if unchanged {
 		tflog.Debug(ctx, "Skipping the publication, the spec is unchanged", map[string]any{"name": catalogName})
 	} else if err := entryResource.catalogType.publish(ctx, backend, catalogName, document, publication); err != nil {
 		var detail string = err.Error()

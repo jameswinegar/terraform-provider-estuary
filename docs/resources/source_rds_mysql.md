@@ -311,12 +311,12 @@ Optional:
 
 Required:
 
-- `private_key` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Private key used to connect to the SSH server. Write-only.
 - `ssh_endpoint` (String) Endpoint of the SSH server, in the form ssh://user@hostname[:port]. The plan rejects a password in it, such as user:password@, as state and logs would hold it in plain text: authenticate with private_key. A password found in the live value shows as ***.
 
 Optional:
 
 - `known_hosts` (String) Host keys of the SSH server the connector verifies it against, in OpenSSH known_hosts format, one per line, as ssh-keyscan prints them (e.g., '[bastion.example.com]:2222 ssh-ed25519 AAAA...'). Every line must be a host key entry, a comment or blank, with at least one entry. Leave it out rather than empty or blank. Set known_hosts or skip_host_key_verification = true, not both.
+- `private_key` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Private key used to connect to the SSH server. Required to add the tunnel: an imported resource can leave it out to keep the key Estuary holds. Write-only.
 - `skip_host_key_verification` (Boolean) Connects without verifying the host key of the SSH server, which leaves the connection open to man-in-the-middle attacks. Set skip_host_key_verification = true or known_hosts, not both; false is the same as leaving it out.
 
 Read-Only:

@@ -203,6 +203,7 @@ type Config struct {
 | `x-delta-updates:"true"` | Marks the binding resource's delta-updates flag (bool fields only) |
 | `x-default-namespace:"true"` | Marks the endpoint's default schema for bindings |
 | `validate:"input"` | Marks a field the spec struct's `catalog.Validator` reads. The plan skips the rule while the attribute is unknown, and reads other unknown attributes as null. A blank value, empty or only whitespace, of an optional string with the tag is rejected, and a blank live value reads as unset, as the rule reads it. Any value but `input` fails the schema build |
+| `required:"create"` | On an optional secret (`omitempty`), the plan fails when the configuration leaves it out and Estuary doesn't hold it yet. An import can then leave it out. Any other value or field fails the schema build |
 
 Every tag except `yaml`, `description`, `validate` and `x-delta-updates` applies only to string fields. On other types, building the schema fails, which `go test ./...` catches.
 

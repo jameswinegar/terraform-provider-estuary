@@ -31,6 +31,10 @@ type taggedSpec struct {
 	Rule        bool              `yaml:"rule,omitempty" validate:"input"`
 	Unread      string            `yaml:"unread" validate:"output"`
 	Inlined     struct{}          `yaml:",inline"`
+	Key         string            `yaml:"api_key,omitempty" required:"create"`
+	RequiredKey string            `yaml:"other_api_key" required:"create"`
+	User        string            `yaml:"user,omitempty" required:"create"`
+	Always      string            `yaml:"always_token,omitempty" required:"always"`
 }
 
 func TestDeltaUpdatesField(test *testing.T) {
@@ -134,21 +138,25 @@ func TestEnumValues(test *testing.T) {
 
 func TestValidateTags(test *testing.T) {
 	expectations := map[string]bool{
-		"ServerCA":   true,
-		"SSLMode":    true,
-		"Labels":     true,
-		"Ports":      false,
-		"Keys":       false,
-		"Address":    true,
-		"Endpoint":   true,
-		"Misspelled": false,
-		"Hosts":      false,
-		"Mode":       true,
-		"Counter":    false,
-		"Delta":      true,
-		"Append":     false,
-		"Rule":       true,
-		"Unread":     false,
+		"ServerCA":    true,
+		"SSLMode":     true,
+		"Labels":      true,
+		"Ports":       false,
+		"Keys":        false,
+		"Address":     true,
+		"Endpoint":    true,
+		"Misspelled":  false,
+		"Hosts":       false,
+		"Mode":        true,
+		"Counter":     false,
+		"Delta":       true,
+		"Append":      false,
+		"Rule":        true,
+		"Unread":      false,
+		"Key":         true,
+		"RequiredKey": false,
+		"User":        false,
+		"Always":      false,
 	}
 
 	for name, valid := range expectations {
@@ -156,6 +164,22 @@ func TestValidateTags(test *testing.T) {
 
 		if err := catalog.ValidateTags(field); (err == nil) != valid {
 			test.Errorf("%s: ValidateTags = %v, want valid %v", name, err, valid)
+		}
+	}
+}
+
+func TestRequiredOnCreateField(test *testing.T) {
+	expectations := map[string]bool{
+		"Key":      true,
+		"Password": false,
+		"Always":   false,
+	}
+
+	for name, want := range expectations {
+		field, _ := reflect.TypeOf(taggedSpec{}).FieldByName(name)
+
+		if got := catalog.RequiredOnCreateField(field); got != want {
+			test.Errorf("%s: RequiredOnCreateField = %v, want %v", name, got, want)
 		}
 	}
 }

@@ -80,3 +80,28 @@ func TestSecretsFingerprint(test *testing.T) {
 		test.Errorf("fingerprint = %s, want empty without secrets", got)
 	}
 }
+
+func TestWithSecretPlaceholders(test *testing.T) {
+	var spec map[string]any = map[string]any{
+		"config": map[string]any{
+			"host":          "db.example.com",
+			"password_sops": "ENC[AES256_GCM,data:abc,type:str]",
+			"token":         "ENC[AES256_GCM,data:def,type:str]",
+			"headers":       []any{map[string]any{"value_sops": "ENC[AES256_GCM,data:ghi,type:str]"}},
+			"sops":          map[string]any{"mac": "<mac>"},
+		},
+	}
+
+	var want map[string]any = map[string]any{
+		"config": map[string]any{
+			"host":     "db.example.com",
+			"password": "<encrypted>",
+			"token":    "<encrypted>",
+			"headers":  []any{map[string]any{"value": "<encrypted>"}},
+		},
+	}
+
+	if got := catalog.WithSecretPlaceholders(spec); !reflect.DeepEqual(got, want) {
+		test.Errorf("WithSecretPlaceholders = %v, want %v", got, want)
+	}
+}

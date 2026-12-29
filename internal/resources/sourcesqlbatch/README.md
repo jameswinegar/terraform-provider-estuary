@@ -147,7 +147,7 @@ terraform import estuary_source_redshift_batch.warehouse acmeCo/warehouse/source
 
 Set `name` with the tenant in the configuration, such as `acmeCo/warehouse`, as the import stores it. Without the tenant, the first plan shows a change to `name`. Applying it only rewrites `name` in state and publishes nothing.
 
-Secrets and bindings aren't imported, see [Existing Pipelines](../../../docs/guides/existing-pipelines.md). A configuration that matches the live endpoint and leaves `password` out plans no changes, and applies keep the password Estuary holds. Once the configuration sets a secret or changes `config`, the apply publishes the endpoint with the secrets the configuration sets and no others, so set all of them in that change.
+Secrets and bindings aren't imported, see [Existing Pipelines](../../../docs/guides/existing-pipelines.md). A configuration that matches the live endpoint and leaves `password` out plans no changes, and applies keep the password Estuary holds. Once the configuration sets a secret or changes `config`, the apply publishes the endpoint with the secrets the configuration sets and no others, so set all of them in that change, or the plan fails.
 
 `config.network_tunnel.ssh_forwarding` requires its `private_key`, so a capture behind an SSH tunnel always takes that second path: the first plan after its import shows the `password_hash` and `private_key_hash` attributes, and the apply publishes the endpoint with the configured secrets and leaves the bindings as they are.
 
@@ -203,7 +203,7 @@ Backfill control of the whole capture, as the dashboard's **Backfill** button an
 |---|---|---|---|
 | `ssh_forwarding` | Object | No | SSH server tunneling the connection to the database. |
 | `ssh_forwarding.ssh_endpoint` | String | Yes | Endpoint of the SSH server, in the form `ssh://user@hostname[:port]`. The plan rejects a password in it, such as `user:password@`, as state and logs would hold it in plain text: authenticate with `private_key`. A password found in the live value shows as `***`. |
-| `ssh_forwarding.private_key` | String | Yes | Private key used to connect to the SSH server. Write-only, see the note above. |
+| `ssh_forwarding.private_key` | String | To add the tunnel | Private key used to connect to the SSH server. An imported resource can leave it out to keep the key Estuary holds. Write-only, see the note above. |
 | `ssh_forwarding.private_key_hash` | String | Read-only | Salted hash of `private_key`, used to detect when it changes. |
 | `ssh_forwarding.known_hosts` | String | Without `skip_host_key_verification = true` | Host keys of the SSH server the connector verifies it against, in OpenSSH `known_hosts` format, one per line, as `ssh-keyscan` prints them (e.g., `[bastion.example.com]:2222 ssh-ed25519 AAAA...`). Every line must be a host key entry, a comment or blank, with at least one entry. Leave it out rather than empty or blank. Set `known_hosts` or `skip_host_key_verification = true`, not both. |
 | `ssh_forwarding.skip_host_key_verification` | Bool | Without `known_hosts` | Connects without verifying the host key of the SSH server, which leaves the connection open to man-in-the-middle attacks. Set `skip_host_key_verification = true` or `known_hosts`, not both; `false` is the same as leaving it out. |

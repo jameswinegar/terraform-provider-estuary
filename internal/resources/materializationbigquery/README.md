@@ -191,7 +191,7 @@ resource "estuary_materialization_bigquery" "raw" {
 | `gcp_service_account_to_impersonate` | String | With `GCPIAM` | Email of the service account to impersonate. |
 | `gcp_workload_identity_pool_audience` | String | With `GCPIAM` | Audience of the workload identity pool provider, as shown in the second example. |
 
-For `CredentialsJSON`, supply the key when creating a materialization or changing its endpoint. If an imported task already uses `config.credentials`, you can omit the key while keeping the endpoint unchanged.
+For `CredentialsJSON`, supply the key when creating a materialization or changing its endpoint. If an imported task already uses `config.credentials`, you can omit the key while keeping the endpoint unchanged. The plan fails if you change the endpoint without it.
 
 For an older task with a top-level `credentials_json` key, set `config.credentials.auth_type = "CredentialsJSON"` and supply the key again in `config.credentials.credentials_json` on the first apply. Terraform cannot read the encrypted key to move it. The first example shows the required structure.
 

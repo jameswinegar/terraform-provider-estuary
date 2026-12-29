@@ -41,6 +41,7 @@ func (entryResource *entryResource[D, S]) mergeLive(ctx context.Context, name st
 
 	keepUnmanagedKeys(document, priorDocument, live)
 	keepLiveFlags(document, live)
+	keepSourceNaming(document, live)
 
 	resets, err := entryResource.mergeLiveBindings(name, document, live, keepUnmanaged, recordsTriggers, plan, prior)
 
@@ -94,6 +95,102 @@ func keepLiveFlags(document map[string]any, live map[string]any) {
 		if _, planned := flags[flag]; !planned {
 			flags[flag] = value
 		}
+	}
+}
+
+// keepSourceNaming copies the deprecated source targetNaming, which has no attribute, while the plan keeps a source.
+func keepSourceNaming(document map[string]any, live map[string]any) {
+	naming, found := utils.Lookup(live, catalog.SourceKey)[catalog.SourceTargetNamingKey]
+	source := utils.Lookup(document, catalog.SourceKey)
+
+	if found && source != nil {
+		source[catalog.SourceTargetNamingKey] = naming
+	}
+}
+
+// publishesNothing reports whether publishing document leaves the live spec as the provider reads it: they're equal,
+// or document only leaves out empty live values that no attribute tells from unset ones, such as a blank mode.
+func (codec *Codec[D, S]) publishesNothing(document map[string]any, live map[string]any) (bool, error) {
+	if reflect.DeepEqual(document, live) {
+		return true, nil
+	}
+
+	spec, err := decode[S](liveDocument(live), false)
+
+	if err != nil {
+		return false, err
+	}
+
+	read, err := utils.YAMLDocument(spec)
+
+	return err == nil && equalAsRead(document, live, read), err
+}
+
+// equalAsRead compares a document with a live one, taking a live value document leaves out as equal when it's empty
+// and read, the live document converted through the spec types, leaves it out too.
+func equalAsRead(document any, live any, read any) bool {
+	switch typed := document.(type) {
+	case map[string]any:
+		liveObject, isObject := live.(map[string]any)
+		readObject, _ := read.(map[string]any)
+
+		if !isObject {
+			return false
+		}
+
+		for key, value := range typed {
+			if liveNested, found := liveObject[key]; !found || !equalAsRead(value, liveNested, readObject[key]) {
+				return false
+			}
+		}
+
+		for key, value := range liveObject {
+			_, planned := typed[key]
+			_, isRead := readObject[key]
+
+			if !planned && (isRead || !emptyValue(value)) {
+				return false
+			}
+		}
+
+		return true
+	case []any:
+		liveItems, isList := live.([]any)
+		readItems, _ := read.([]any)
+
+		if !isList || len(typed) != len(liveItems) {
+			return false
+		}
+
+		for index, item := range typed {
+			var readItem any
+
+			if index < len(readItems) {
+				readItem = readItems[index]
+			}
+
+			if !equalAsRead(item, liveItems[index], readItem) {
+				return false
+			}
+		}
+
+		return true
+	}
+
+	return reflect.DeepEqual(document, live)
+}
+
+// emptyValue reports whether a YAML value is null, zero or an empty list or object.
+func emptyValue(value any) bool {
+	var reflected reflect.Value = reflect.ValueOf(value)
+
+	switch reflected.Kind() {
+	case reflect.Invalid:
+		return true
+	case reflect.Map, reflect.Slice:
+		return reflected.Len() == 0
+	default:
+		return reflected.IsZero()
 	}
 }
 

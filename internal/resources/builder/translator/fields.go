@@ -20,7 +20,9 @@ type field struct {
 	// validateInput marks a field the spec struct's catalog.Validator reads.
 	validateInput bool
 	enum          []string
-	kind          reflect.Type
+	// requiredOnCreate marks an optional secret the entry can't be created without.
+	requiredOnCreate bool
+	kind             reflect.Type
 }
 
 // blankInput reports whether value is a blank string, empty or only whitespace, of an optional field tagged
@@ -93,15 +95,16 @@ func fields(structType reflect.Type) ([]field, error) {
 		enum, _ := catalog.EnumValues(structField)
 
 		mappedFields = append(mappedFields, field{
-			key:           key,
-			attribute:     attribute,
-			description:   catalog.FieldDescription(structField),
-			optional:      catalog.FieldOmitEmpty(structField) || structField.Type.Kind() == reflect.Pointer,
-			secret:        catalog.SecretField(structField),
-			credentials:   catalog.FieldCredentials(structField),
-			validateInput: catalog.ValidateInputField(structField),
-			enum:          enum,
-			kind:          structField.Type,
+			key:              key,
+			attribute:        attribute,
+			description:      catalog.FieldDescription(structField),
+			optional:         catalog.FieldOmitEmpty(structField) || structField.Type.Kind() == reflect.Pointer,
+			secret:           catalog.SecretField(structField),
+			credentials:      catalog.FieldCredentials(structField),
+			validateInput:    catalog.ValidateInputField(structField),
+			enum:             enum,
+			requiredOnCreate: catalog.RequiredOnCreateField(structField),
+			kind:             structField.Type,
 		})
 	}
 

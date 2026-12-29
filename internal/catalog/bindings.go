@@ -19,11 +19,15 @@ const (
 	ResourceMetaKey string = "_meta"
 	TargetKey       string = "target"
 	SourceKey       string = "source"
-	SourceNameKey   string = "name"
-	BackfillKey     string = "backfill"
-	DisableKey      string = "disable"
-	ShardsKey       string = "shards"
-	ShardFlagsKey   string = "flags"
+
+	// SourceTargetNamingKey is the deprecated naming of a materialization source, which TargetNaming replaces.
+	SourceTargetNamingKey string = "targetNaming"
+
+	SourceNameKey string = "name"
+	BackfillKey   string = "backfill"
+	DisableKey    string = "disable"
+	ShardsKey     string = "shards"
+	ShardFlagsKey string = "flags"
 )
 
 // BindingCollection returns a binding document's collection: the capture target or materialization source.

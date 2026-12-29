@@ -416,11 +416,19 @@ func TestResourceModifyPlanValidatesConnectorRules(test *testing.T) {
 	var tunnelPath *tftypes.AttributePath = configPath.WithAttributeName("ssh_forwarding")
 	var knownHostsPath *tftypes.AttributePath = tunnelPath.WithAttributeName("known_hosts")
 	var skipPath *tftypes.AttributePath = tunnelPath.WithAttributeName("skip_host_key_verification")
+	var keyPath *tftypes.AttributePath = tunnelPath.WithAttributeName("private_key")
 	var keyHashPath *tftypes.AttributePath = tunnelPath.WithAttributeName("private_key_hash")
 	var imagePath *tftypes.AttributePath = tftypes.NewAttributePath().WithAttributeName(imageAttribute)
 	var spec CaptureSpec[endpoint.NetworkTunnel, testResource]
 
 	entry := NewCapture[endpoint.NetworkTunnel, testResource](testNamedConnector)().(*entryResource[captureDocument[endpoint.NetworkTunnel, testResource], CaptureSpec[endpoint.NetworkTunnel, testResource]])
+
+	entry.session = &catalog.Session{Tenant: "acmeCo/", Backend: &testBackend{live: map[string]any{
+		"endpoint": map[string]any{"connector": map[string]any{
+			"image":  testNamedConnector.Image,
+			"config": map[string]any{"sshForwarding": map[string]any{"sshEndpoint": "ssh://ec2-user@bastion.example.com:22", "privateKey": "<private-key>"}},
+		}},
+	}}}
 
 	spec.Endpoint.Connector.Image = testNamedConnector.Image
 	spec.Endpoint.Connector.Config.SSHForwarding = &endpoint.SSHForwarding{SSHEndpoint: "ssh://ec2-user@bastion.example.com:22"}
@@ -457,7 +465,7 @@ func TestResourceModifyPlanValidatesConnectorRules(test *testing.T) {
 		},
 		"replaces the skip with known hosts": {
 			state: map[*tftypes.AttributePath]any{skipPath: true},
-			plan:  map[*tftypes.AttributePath]any{knownHostsPath: knownHosts},
+			plan:  map[*tftypes.AttributePath]any{knownHostsPath: knownHosts, keyPath: "<private-key>"},
 		},
 		"known hosts not known yet": {
 			state: map[*tftypes.AttributePath]any{skipPath: true},

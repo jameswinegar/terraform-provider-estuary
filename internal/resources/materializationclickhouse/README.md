@@ -147,7 +147,7 @@ terraform import estuary_materialization_clickhouse.analytics acmeCo/analytics/m
 
 Set `name` with the tenant in the configuration, such as `acmeCo/analytics`, as the import stores it. Without the tenant, the first plan shows a change to `name`. Applying it only rewrites `name` in state and publishes nothing.
 
-Secrets and bindings aren't imported, see [Existing Pipelines](../../../docs/guides/existing-pipelines.md). A configuration that matches the live endpoint and leaves out `password` plans no changes, and applies keep the password Estuary holds. Once the configuration sets `password` or changes the endpoint, the apply publishes the endpoint with the password the configuration sets, so set it then.
+Secrets and bindings aren't imported, see [Existing Pipelines](../../../docs/guides/existing-pipelines.md). A configuration that matches the live endpoint and leaves out `password` plans no changes, and applies keep the password Estuary holds. Once the configuration sets `password` or changes the endpoint, the apply publishes the endpoint with the password the configuration sets, so set it then, or the plan fails.
 
 ## Attributes
 

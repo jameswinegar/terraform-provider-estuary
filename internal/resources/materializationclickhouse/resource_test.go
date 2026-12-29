@@ -117,9 +117,11 @@ func TestClickHouseImportPlansNoChanges(test *testing.T) {
 
 func TestClickHouseTablesDifferingInCaseAreTwoBindings(test *testing.T) {
 	var config clickhouse.Config = clickhouse.Config{
-		Address:     "123456789.us-east-1.aws.clickhouse.cloud:9440",
-		Database:    "analytics",
-		Credentials: clickhouse.Credentials{AuthType: clickhouse.AuthTypeUserPassword, Username: "flow_materialize"},
+		Address:      "123456789.us-east-1.aws.clickhouse.cloud:9440",
+		Database:     "analytics",
+		Credentials:  clickhouse.Credentials{AuthType: clickhouse.AuthTypeUserPassword, Username: "flow_materialize"},
+		SyncSchedule: &materialization.SyncSchedule{SyncFrequency: "30m"},
+		Advanced:     &clickhouse.Advanced{SSLMode: clickhouse.SSLModeVerifyFull},
 	}
 
 	var spec builder.MaterializationSpec[clickhouse.Config, clickhouse.Resource] = clickHouseSpec(config,
@@ -154,9 +156,11 @@ func TestClickHouseTablesDifferingInCaseAreTwoBindings(test *testing.T) {
 
 func TestClickHouseDeclaredTableNeverTakesOverAnotherCase(test *testing.T) {
 	var config clickhouse.Config = clickhouse.Config{
-		Address:     "123456789.us-east-1.aws.clickhouse.cloud:9440",
-		Database:    "analytics",
-		Credentials: clickhouse.Credentials{AuthType: clickhouse.AuthTypeUserPassword, Username: "flow_materialize"},
+		Address:      "123456789.us-east-1.aws.clickhouse.cloud:9440",
+		Database:     "analytics",
+		Credentials:  clickhouse.Credentials{AuthType: clickhouse.AuthTypeUserPassword, Username: "flow_materialize"},
+		SyncSchedule: &materialization.SyncSchedule{SyncFrequency: "30m"},
+		Advanced:     &clickhouse.Advanced{SSLMode: clickhouse.SSLModeVerifyFull},
 	}
 
 	var spec builder.MaterializationSpec[clickhouse.Config, clickhouse.Resource] = clickHouseSpec(config,

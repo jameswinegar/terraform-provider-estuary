@@ -127,7 +127,7 @@ Set `name` with the tenant in the configuration, such as `acmeCo/ads/imported`, 
 
 Secrets and bindings aren't imported, see [Existing Pipelines](../../../docs/guides/existing-pipelines.md). A configuration that matches the live endpoint and sets none of its secrets plans no changes, and applies keep the secrets Estuary holds.
 
-A capture created through the dashboard's Facebook login holds the app ID, app secret and access token of Estuary's Meta app, which you can't know. Leave the three out, as in the last example: Terraform then manages the bindings and the other settings, and the sealed credentials stay live. They stay only while the configuration sets no secret and doesn't change `config`. Once it does either, the apply publishes the endpoint with the secrets the configuration sets and no others. To change `config` on such a capture, such as its `account_ids` or `custom_insights`, set the credentials of your own Meta app in the same change.
+A capture created through the dashboard's Facebook login holds the app ID, app secret and access token of Estuary's Meta app, which you can't know. Leave the three out, as in the last example: Terraform then manages the bindings and the other settings, and the sealed credentials stay live. They stay only while the configuration sets no secret and doesn't change `config`. Once it does either, the endpoint has to be published again, and the plan fails unless the configuration sets each credential Estuary holds or switches to another method. To change `config` on such a capture, such as its `account_ids` or `custom_insights`, set the credentials of your own Meta app in the same change.
 
 ## Attributes
 

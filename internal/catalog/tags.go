@@ -54,6 +54,12 @@ func BackfillModeField(field reflect.StructField) bool {
 	return stringField(field) && field.Tag.Get("backfill") == "mode"
 }
 
+// RequiredOnCreateField reports whether an optional string field must be set until Estuary holds its value, by its
+// required:"create" tag.
+func RequiredOnCreateField(field reflect.StructField) bool {
+	return stringField(field) && field.Tag.Get("required") == "create"
+}
+
 // ValidateInputField reports whether a Validator reads a field, by its validate:"input" tag.
 func ValidateInputField(field reflect.StructField) bool {
 	return field.Tag.Get("validate") == "input"
@@ -124,7 +130,8 @@ func FieldCredentials(field reflect.StructField) Credentials {
 }
 
 // ValidateTags rejects secret, enum, credentials, backfill, x-schema-name, x-collection-name and x-default-namespace tags
-// on non-string fields, x-delta-updates tags on non-bool fields, and unknown credentials and validate tags.
+// on non-string fields, x-delta-updates tags on non-bool fields, unknown credentials and validate tags, and required tags
+// on fields other than optional secrets.
 func ValidateTags(field reflect.StructField) error {
 	for _, tag := range []string{"secret", "enum", "credentials", "backfill", "x-schema-name", "x-collection-name", "x-default-namespace"} {
 		if _, found := field.Tag.Lookup(tag); found && !stringField(field) {
@@ -142,6 +149,10 @@ func ValidateTags(field reflect.StructField) error {
 
 	if validate, found := field.Tag.Lookup("validate"); found && validate != "input" {
 		return fmt.Errorf("field %s: validate tag must be %q, not %q", field.Name, "input", validate)
+	}
+
+	if required, found := field.Tag.Lookup("required"); found && (required != "create" || !SecretField(field) || !FieldOmitEmpty(field)) {
+		return fmt.Errorf("field %s: required tag must be %q, on an optional secret", field.Name, "create")
 	}
 
 	return nil

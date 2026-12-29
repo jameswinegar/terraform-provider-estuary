@@ -394,6 +394,18 @@ func (entry Entry[S]) modifyPlan(test *testing.T, config tftypes.Value, state tf
 	return modifyPlanResp
 }
 
+// AssertPlanFails checks that planning the configured spec over state, or its creation when state is null, fails with one
+// error whose summary starts with summary and whose detail names detail.
+func (entry Entry[S]) AssertPlanFails(test *testing.T, name string, configured S, state tftypes.Value, summary string, detail string) {
+	test.Helper()
+
+	var errors diag.Diagnostics = entry.modifyPlan(test, entry.Config(test, name, configured), state).Diagnostics.Errors()
+
+	if len(errors) != 1 || !strings.HasPrefix(errors[0].Summary(), summary) || !strings.Contains(errors[0].Detail(), detail) {
+		test.Errorf("plan errors = %v, want one starting with %q naming %s", errors, summary, detail)
+	}
+}
+
 // AssertPlansNoChanges checks that the configured spec plans exactly the imported state, without a warning, so
 // terraform plan reports no changes.
 func (entry Entry[S]) AssertPlansNoChanges(test *testing.T, name string, configured S, state tftypes.Value) {

@@ -50,7 +50,7 @@ func (stringNode) attribute(field field) schema.Attribute {
 	var validators []validator.String
 
 	if field.enum != nil {
-		validators = append(validators, stringvalidator.OneOf(field.enum...))
+		validators = append(validators, enumValidator{String: stringvalidator.OneOf(field.enum...)})
 	}
 
 	if field.credentials != catalog.CredentialsAllowed {
@@ -60,7 +60,7 @@ func (stringNode) attribute(field field) schema.Attribute {
 	// A declared secret must hold a value, so an empty variable never publishes an entry without its credential.
 	// Leaving the attribute out stays valid, publishing the entry without it.
 	if field.secret {
-		validators = append(validators, stringvalidator.LengthAtLeast(1))
+		validators = append(validators, secretValidator{String: stringvalidator.LengthAtLeast(1), requiredOnCreate: field.requiredOnCreate})
 	}
 
 	return schema.StringAttribute{
@@ -71,6 +71,39 @@ func (stringNode) attribute(field field) schema.Attribute {
 		WriteOnly:   field.secret,
 		Validators:  validators,
 	}
+}
+
+// enumValidator restricts an attribute to the values of its field's enum tag.
+type enumValidator struct {
+	validator.String
+}
+
+// secretValidator rejects an empty secret, and records whether the entry can't be created without it.
+type secretValidator struct {
+	validator.String
+	requiredOnCreate bool
+}
+
+// SelectsVariant reports whether an attribute selects the variant of its block, such as auth_type: a required enum.
+func SelectsVariant(attribute schema.Attribute) bool {
+	text, isString := attribute.(schema.StringAttribute)
+
+	return isString && text.Required && slices.ContainsFunc(text.Validators, func(check validator.String) bool {
+		_, isEnum := check.(enumValidator)
+
+		return isEnum
+	})
+}
+
+// RequiredOnCreate reports whether an entry can't be created without an optional secret attribute.
+func RequiredOnCreate(attribute schema.Attribute) bool {
+	text, isString := attribute.(schema.StringAttribute)
+
+	return isString && slices.ContainsFunc(text.Validators, func(check validator.String) bool {
+		secret, isSecret := check.(secretValidator)
+
+		return isSecret && secret.requiredOnCreate
+	})
 }
 
 func (stringNode) elementType() attr.Type {
